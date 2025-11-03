@@ -1,0 +1,570 @@
+import React, { useState, useEffect } from 'react';
+import { Sparkles, TrendingUp, Target, BookOpen, Award, CheckCircle, Clock, Zap, ArrowRight, Menu, X, Home, User, BarChart3, Settings, Bell } from 'lucide-react';
+
+export default function PathWise() {
+  const [currentView, setCurrentView] = useState('landing');
+  const [onboardingStep, setOnboardingStep] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userData, setUserData] = useState({
+    name: '',
+    role: '',
+    experience: '',
+    skills: [],
+    goals: [],
+    interests: []
+  });
+  const [learningPath, setLearningPath] = useState(null);
+  const [progress, setProgress] = useState({
+    completedCourses: 0,
+    totalCourses: 0,
+    weeklyStreak: 3,
+    skillPoints: 0
+  });
+
+  const skillOptions = [
+    'JavaScript', 'Python', 'React', 'Data Analysis', 'UI/UX Design',
+    'Machine Learning', 'Cloud Computing', 'Digital Marketing', 'Project Management',
+    'Product Design', 'SQL', 'Agile', 'Leadership', 'Communication'
+  ];
+
+  const goalOptions = [
+    'Career Switch', 'Get Promoted', 'Freelance Success', 'Start a Business',
+    'Stay Current', 'Master New Tech', 'Leadership Role', 'Higher Salary'
+  ];
+
+  const interestOptions = [
+    'Technology', 'Design', 'Marketing', 'Data Science', 'Management',
+    'Entrepreneurship', 'Creative Arts', 'Finance', 'Health Tech'
+  ];
+
+  const generateLearningPath = () => {
+    const paths = {
+      'Career Switch': [
+        { id: 1, title: 'Full Stack Web Development Fundamentals', provider: 'Coursera', duration: '6 weeks', status: 'in-progress', progress: 40, trending: true },
+        { id: 2, title: 'React & Modern JavaScript', provider: 'Udemy', duration: '4 weeks', status: 'locked', progress: 0 },
+        { id: 3, title: 'Building REST APIs with Node.js', provider: 'LinkedIn Learning', duration: '3 weeks', status: 'locked', progress: 0 },
+        { id: 4, title: 'Portfolio Projects Workshop', provider: 'PathWise', duration: '2 weeks', status: 'locked', progress: 0 }
+      ],
+      'Get Promoted': [
+        { id: 1, title: 'Strategic Leadership Essentials', provider: 'Harvard Online', duration: '5 weeks', status: 'in-progress', progress: 40, trending: true },
+        { id: 2, title: 'Data-Driven Decision Making', provider: 'Coursera', duration: '4 weeks', status: 'locked', progress: 0 },
+        { id: 3, title: 'Advanced Project Management', provider: 'PMI', duration: '6 weeks', status: 'locked', progress: 0 }
+      ],
+      'default': [
+        { id: 1, title: 'Advanced JavaScript Patterns', provider: 'Frontend Masters', duration: '5 weeks', status: 'in-progress', progress: 40, trending: true },
+        { id: 2, title: 'System Design Interview Prep', provider: 'Educative', duration: '4 weeks', status: 'locked', progress: 0 },
+        { id: 3, title: 'Cloud Architecture with AWS', provider: 'AWS Training', duration: '6 weeks', status: 'locked', progress: 0 }
+      ]
+    };
+
+    const selectedGoal = userData.goals[0] || 'default';
+    const pathData = paths[selectedGoal] || paths['default'];
+    
+    setLearningPath(pathData);
+    setProgress({
+      completedCourses: 0,
+      totalCourses: pathData.length,
+      weeklyStreak: 3,
+      skillPoints: 240
+    });
+  };
+
+  const toggleSkill = (skill) => {
+    setUserData(prev => ({
+      ...prev,
+      skills: prev.skills.includes(skill)
+        ? prev.skills.filter(s => s !== skill)
+        : [...prev.skills, skill]
+    }));
+  };
+
+  const toggleGoal = (goal) => {
+    setUserData(prev => ({
+      ...prev,
+      goals: prev.goals.includes(goal)
+        ? prev.goals.filter(g => g !== goal)
+        : [...prev.goals, goal]
+    }));
+  };
+
+  const toggleInterest = (interest) => {
+    setUserData(prev => ({
+      ...prev,
+      interests: prev.interests.includes(interest)
+        ? prev.interests.filter(i => i !== interest)
+        : [...prev.interests, interest]
+    }));
+  };
+
+  const handleOnboardingNext = () => {
+    if (onboardingStep < 4) {
+      setOnboardingStep(onboardingStep + 1);
+    } else {
+      generateLearningPath();
+      setCurrentView('dashboard');
+    }
+  };
+
+  const renderOnboarding = () => {
+    const steps = [
+      {
+        title: "Let's get to know you",
+        subtitle: "Tell us about your current role",
+        content: (
+          <div className="space-y-4">
+            <input
+              type="text"
+              placeholder="Your Name"
+              className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={userData.name}
+              onChange={(e) => setUserData({...userData, name: e.target.value})}
+            />
+            <input
+              type="text"
+              placeholder="Current Role (e.g., Software Developer)"
+              className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={userData.role}
+              onChange={(e) => setUserData({...userData, role: e.target.value})}
+            />
+            <select
+              className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={userData.experience}
+              onChange={(e) => setUserData({...userData, experience: e.target.value})}
+            >
+              <option value="">Years of Experience</option>
+              <option value="0-2">0-2 years</option>
+              <option value="3-5">3-5 years</option>
+              <option value="6-10">6-10 years</option>
+              <option value="10+">10+ years</option>
+            </select>
+          </div>
+        )
+      },
+      {
+        title: "What skills do you have?",
+        subtitle: "Select all that apply",
+        content: (
+          <div className="flex flex-wrap gap-2">
+            {skillOptions.map(skill => (
+              <button
+                key={skill}
+                onClick={() => toggleSkill(skill)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  userData.skills.includes(skill)
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {skill}
+              </button>
+            ))}
+          </div>
+        )
+      },
+      {
+        title: "What are your career goals?",
+        subtitle: "Choose your primary objectives",
+        content: (
+          <div className="flex flex-wrap gap-2">
+            {goalOptions.map(goal => (
+              <button
+                key={goal}
+                onClick={() => toggleGoal(goal)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  userData.goals.includes(goal)
+                    ? 'bg-green-500 text-white'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {goal}
+              </button>
+            ))}
+          </div>
+        )
+      },
+      {
+        title: "What interests you?",
+        subtitle: "Help us personalize your journey",
+        content: (
+          <div className="flex flex-wrap gap-2">
+            {interestOptions.map(interest => (
+              <button
+                key={interest}
+                onClick={() => toggleInterest(interest)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  userData.interests.includes(interest)
+                    ? 'bg-purple-500 text-white'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {interest}
+              </button>
+            ))}
+          </div>
+        )
+      },
+      {
+        title: "🎉 Your path is ready!",
+        subtitle: "AI has analyzed market trends and created your personalized roadmap",
+        content: (
+          <div className="space-y-4 text-center">
+            <div className="inline-block p-4 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full">
+              <Sparkles className="w-16 h-16 text-blue-400" />
+            </div>
+            <div className="space-y-2">
+              <p className="text-slate-300">Based on your profile, we've identified:</p>
+              <div className="grid grid-cols-3 gap-4 mt-4">
+                <div className="p-4 bg-slate-800 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-400">12</div>
+                  <div className="text-xs text-slate-400">Relevant Skills</div>
+                </div>
+                <div className="p-4 bg-slate-800 rounded-lg">
+                  <div className="text-2xl font-bold text-green-400">8</div>
+                  <div className="text-xs text-slate-400">Career Paths</div>
+                </div>
+                <div className="p-4 bg-slate-800 rounded-lg">
+                  <div className="text-2xl font-bold text-purple-400">94%</div>
+                  <div className="text-xs text-slate-400">Market Fit</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      }
+    ];
+
+    const currentStep = steps[onboardingStep];
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+        <div className="max-w-2xl w-full">
+          <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8">
+            <div className="mb-8">
+              <div className="flex justify-between mb-4">
+                {steps.map((_, idx) => (
+                  <div
+                    key={idx}
+                    className={`h-1 flex-1 mx-1 rounded-full transition-all ${
+                      idx <= onboardingStep ? 'bg-blue-500' : 'bg-slate-700'
+                    }`}
+                  />
+                ))}
+              </div>
+              <h2 className="text-3xl font-bold text-white mb-2">{currentStep.title}</h2>
+              <p className="text-slate-400">{currentStep.subtitle}</p>
+            </div>
+
+            <div className="mb-8">
+              {currentStep.content}
+            </div>
+
+            <div className="flex justify-between">
+              {onboardingStep > 0 && (
+                <button
+                  onClick={() => setOnboardingStep(onboardingStep - 1)}
+                  className="px-6 py-3 bg-slate-800 text-white rounded-lg hover:bg-slate-700 transition-colors"
+                >
+                  Back
+                </button>
+              )}
+              <button
+                onClick={handleOnboardingNext}
+                className="ml-auto px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
+              >
+                {onboardingStep === 4 ? 'Go to Dashboard' : 'Continue'}
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderDashboard = () => {
+    return (
+      <div className="min-h-screen bg-slate-900">
+        <nav className="bg-slate-800 border-b border-slate-700">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-16">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-8 h-8 text-blue-400" />
+                <span className="text-xl font-bold text-white">PathWise</span>
+              </div>
+              
+              <div className="hidden md:flex items-center gap-6">
+                <button className="text-white flex items-center gap-2 hover:text-blue-400 transition-colors">
+                  <Home className="w-5 h-5" />
+                  Dashboard
+                </button>
+                <button className="text-slate-400 flex items-center gap-2 hover:text-blue-400 transition-colors">
+                  <BookOpen className="w-5 h-5" />
+                  My Path
+                </button>
+                <button className="text-slate-400 flex items-center gap-2 hover:text-blue-400 transition-colors">
+                  <BarChart3 className="w-5 h-5" />
+                  Progress
+                </button>
+                <button className="text-slate-400 flex items-center gap-2 hover:text-blue-400 transition-colors">
+                  <Bell className="w-5 h-5" />
+                </button>
+                <button className="text-slate-400 flex items-center gap-2 hover:text-blue-400 transition-colors">
+                  <User className="w-5 h-5" />
+                </button>
+              </div>
+
+              <button 
+                className="md:hidden text-white"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              >
+                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-white mb-2">Welcome back, {userData.name || 'Learner'}! 👋</h1>
+            <p className="text-slate-400">Your personalized learning journey continues</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/20 border border-blue-500/30 rounded-xl p-6">
+              <div className="flex items-center justify-between mb-2">
+                <TrendingUp className="w-8 h-8 text-blue-400" />
+                <span className="text-xs bg-blue-500/30 text-blue-300 px-2 py-1 rounded-full">+12%</span>
+              </div>
+              <div className="text-2xl font-bold text-white">{progress.skillPoints}</div>
+              <div className="text-sm text-slate-300">Skill Points</div>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-500/20 to-green-600/20 border border-green-500/30 rounded-xl p-6">
+              <div className="flex items-center justify-between mb-2">
+                <Zap className="w-8 h-8 text-green-400" />
+              </div>
+              <div className="text-2xl font-bold text-white">{progress.weeklyStreak} days</div>
+              <div className="text-sm text-slate-300">Learning Streak</div>
+            </div>
+
+            <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/20 border border-purple-500/30 rounded-xl p-6">
+              <div className="flex items-center justify-between mb-2">
+                <Target className="w-8 h-8 text-purple-400" />
+              </div>
+              <div className="text-2xl font-bold text-white">{progress.completedCourses}/{progress.totalCourses}</div>
+              <div className="text-sm text-slate-300">Courses</div>
+            </div>
+
+            <div className="bg-gradient-to-br from-orange-500/20 to-orange-600/20 border border-orange-500/30 rounded-xl p-6">
+              <div className="flex items-center justify-between mb-2">
+                <Clock className="w-8 h-8 text-orange-400" />
+              </div>
+              <div className="text-2xl font-bold text-white">18h</div>
+              <div className="text-sm text-slate-300">This Month</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 mb-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-white">Your Learning Path</h2>
+                  <button className="text-blue-400 text-sm hover:text-blue-300">View All</button>
+                </div>
+
+                <div className="space-y-4">
+                  {learningPath?.map((course, idx) => (
+                    <div
+                      key={course.id}
+                      className={`p-5 rounded-lg border transition-all ${
+                        course.status === 'in-progress'
+                          ? 'bg-blue-500/10 border-blue-500/30'
+                          : 'bg-slate-900/50 border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-white font-semibold">{course.title}</h3>
+                            {course.trending && (
+                              <span className="bg-orange-500/20 text-orange-400 text-xs px-2 py-1 rounded-full">
+                                🔥 Trending
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3 text-sm text-slate-400">
+                            <span>{course.provider}</span>
+                            <span>•</span>
+                            <span>{course.duration}</span>
+                          </div>
+                        </div>
+                        {course.status === 'in-progress' ? (
+                          <button className="px-4 py-2 bg-blue-500 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors">
+                            Continue
+                          </button>
+                        ) : (
+                          <button className="px-4 py-2 bg-slate-700 text-slate-400 text-sm rounded-lg">
+                            Locked
+                          </button>
+                        )}
+                      </div>
+                      {course.status === 'in-progress' && (
+                        <div className="mt-3">
+                          <div className="flex items-center justify-between text-sm text-slate-400 mb-2">
+                            <span>Progress</span>
+                            <span>{course.progress}%</span>
+                          </div>
+                          <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-blue-500 transition-all"
+                              style={{ width: `${course.progress}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 className="text-xl font-bold text-white mb-4">AI Recommendations</h2>
+                <div className="space-y-3">
+                  <div className="p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <Sparkles className="w-5 h-5 text-purple-400 mt-1 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium mb-1">Hot Skill Alert!</p>
+                        <p className="text-sm text-slate-300">TypeScript is trending in {userData.role || 'your field'}. Add it to your path?</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-gradient-to-r from-green-500/10 to-teal-500/10 border border-green-500/30 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <TrendingUp className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium mb-1">Market Insight</p>
+                        <p className="text-sm text-slate-300">Jobs requiring your skills increased 23% this month</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 mb-6">
+                <h2 className="text-xl font-bold text-white mb-4">Your Skills</h2>
+                <div className="space-y-3">
+                  {userData.skills.slice(0, 6).map((skill, idx) => (
+                    <div key={idx}>
+                      <div className="flex items-center justify-between text-sm mb-2">
+                        <span className="text-slate-300">{skill}</span>
+                        <span className="text-blue-400">{Math.floor(Math.random() * 30) + 70}%</span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-blue-500 to-purple-500"
+                          style={{ width: `${Math.floor(Math.random() * 30) + 70}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 className="text-xl font-bold text-white mb-4">Achievements</h2>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="text-center p-3 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-lg">
+                    <Award className="w-8 h-8 text-yellow-400 mx-auto mb-2" />
+                    <div className="text-xs text-slate-300">First Course</div>
+                  </div>
+                  <div className="text-center p-3 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg">
+                    <Zap className="w-8 h-8 text-blue-400 mx-auto mb-2" />
+                    <div className="text-xs text-slate-300">3 Day Streak</div>
+                  </div>
+                  <div className="text-center p-3 bg-slate-700 rounded-lg opacity-50">
+                    <Target className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                    <div className="text-xs text-slate-500">Locked</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  if (currentView === 'landing') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+        <nav className="px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-8 h-8 text-blue-400" />
+            <span className="text-2xl font-bold text-white">PathWise</span>
+          </div>
+          <button
+            onClick={() => setCurrentView('onboarding')}
+            className="px-6 py-2 bg-white text-slate-900 rounded-lg font-medium hover:bg-slate-100 transition-colors"
+          >
+            Sign In
+          </button>
+        </nav>
+
+        <div className="max-w-6xl mx-auto px-6 py-20">
+          <div className="text-center mb-16">
+            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
+              Ignite Your Future with
+              <span className="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent"> Intelligent Learning</span>
+            </h1>
+            <p className="text-xl text-slate-300 mb-8 max-w-3xl mx-auto">
+              AI-powered skill upgradation platform that keeps you ahead of market demands with personalized learning paths
+            </p>
+            <button
+              onClick={() => setCurrentView('onboarding')}
+              className="px-8 py-4 bg-blue-500 text-white text-lg font-semibold rounded-xl hover:bg-blue-600 transition-all transform hover:scale-105 inline-flex items-center gap-2"
+            >
+              Start Your Journey
+              <ArrowRight className="w-6 h-6" />
+            </button>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6 mb-20">
+            <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8">
+              <TrendingUp className="w-12 h-12 text-blue-400 mb-4" />
+              <h3 className="text-xl font-bold text-white mb-3">Real-Time Market Sync</h3>
+              <p className="text-slate-300">Learn skills based on current job trends and hiring patterns</p>
+            </div>
+            <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8">
+              <Sparkles className="w-12 h-12 text-purple-400 mb-4" />
+              <h3 className="text-xl font-bold text-white mb-3">AI Personalization</h3>
+              <p className="text-slate-300">Tailored learning journeys based on your unique profile and goals</p>
+            </div>
+            <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8">
+              <Target className="w-12 h-12 text-green-400 mb-4" />
+              <h3 className="text-xl font-bold text-white mb-3">Career-Focused</h3>
+              <p className="text-slate-300">Learning directly linked to job roles and opportunities</p>
+            </div>
+          </div>
+
+          <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-12 text-center">
+            <h2 className="text-3xl font-bold text-white mb-4">
+              Think of it as Spotify for Skill Growth
+            </h2>
+            <p className="text-xl text-slate-300">
+              Continuously evolving, hyper-personalized, and intuitive
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (currentView === 'onboarding') {
+    return renderOnboarding();
+  }
+
+  return renderDashboard();
+}
